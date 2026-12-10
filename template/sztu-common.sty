@@ -7,7 +7,7 @@
 %% ============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesPackage{sztu-common}[2026/12/10 2026.12.007 SZTU Shared Typography and Metadata Core]
+\ProvidesPackage{sztu-common}[2026/12/10 2026.12.008 SZTU Shared Typography and Metadata Core]
 
 \RequirePackage{iftex}
 \RequireXeTeX
@@ -545,7 +545,7 @@
 \newcommand{\sztu@ai@cbegin}{\vspace*{3.4pt}\emergencystretch=1.5em\leavevmode\sztu@ai@strut\ignorespaces}
 \newcommand{\sztu@ai@cend}{\unskip\sztu@ai@strut\par\vspace*{3.4pt}}
 \newcolumntype{Y}[1]{>{\sztu@ai@cbegin\centering\arraybackslash}m{#1}<{\sztu@ai@cend}}
-\newcolumntype{Z}[1]{>{\sztu@ai@cbegin\raggedright\arraybackslash}m{#1}<{\sztu@ai@cend}}
+\newcolumntype{Z}[1]{>{\sztu@ai@cbegin\raggedright\setlength{\leftskip}{2pt}\setlength{\rightskip}{2pt plus 1fil}\arraybackslash}m{#1}<{\sztu@ai@cend}}
 
 \newcommand{\sztu@ai@emitrow}[6]{%
   #1 & #2 & #3 & #4 & #5 & #6 \\
@@ -592,7 +592,7 @@
     \setlength{\sztu@ai@mD}{\dimexpr \sztu@ai@mW - \sztu@ai@mA - \sztu@ai@mB - \sztu@ai@mC\relax}%
     {\fontsize{9.5pt}{12.5pt}\selectfont\fangsong
       \noindent
-      \begin{tabular}{|Y{\sztu@ai@mA}|Y{\sztu@ai@mB}|Y{\sztu@ai@mC}|Y{\sztu@ai@mD}|}
+      \begin{tabular}{|Y{\sztu@ai@mA}|Z{\sztu@ai@mB}|Y{\sztu@ai@mC}|Z{\sztu@ai@mD}|}
         \hline
         {\heiti 论文题目} &
         \multicolumn{3}{Z{\dimexpr\sztu@ai@mB+\sztu@ai@mC+\sztu@ai@mD+4\tabcolsep+2\arrayrulewidth\relax}|}{\titlecnSingleLine} \\

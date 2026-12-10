@@ -9,7 +9,7 @@
 %% ============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesClass{sztuform}[2026/12/10 2026.12.007 SZTU Graduation Forms Class]
+\ProvidesClass{sztuform}[2026/12/10 2026.12.008 SZTU Graduation Forms Class]
 
 \ProcessOptions\relax
 
@@ -172,7 +172,7 @@
 \newcommand{\sztu@mcell@end}{\unskip\sztu@cellstrut\par\vspace*{6.0pt}}
 
 \newcolumntype{C}[1]{>{\sztu@mcell@begin\centering\arraybackslash}m{#1}<{\sztu@mcell@end}}
-\newcolumntype{L}[1]{>{\sztu@mcell@begin\raggedright\arraybackslash}m{#1}<{\sztu@mcell@end}}
+\newcolumntype{L}[1]{>{\sztu@mcell@begin\raggedright\setlength{\leftskip}{2.5pt}\setlength{\rightskip}{2.5pt plus 1fil}\arraybackslash}m{#1}<{\sztu@mcell@end}}
 
 %% 紧接上一格的可跨页单栏表框（共享上方 0.4pt 水平线，跨页断行时自动闭合上下框线）
 \newtcolorbox{sztu@formcell}[1][]{
@@ -573,7 +573,7 @@
   \begingroup
     \renewcommand{\arraystretch}{0}%
     \noindent
-    \begin{tabular}{|C{\sztu@prop@cA}|C{\sztu@prop@cB}|C{\sztu@prop@cC}|C{\sztu@prop@cD}|C{\sztu@prop@cE}|C{\sztu@prop@cF}|}
+    \begin{tabular}{|C{\sztu@prop@cA}|L{\sztu@prop@cB}|C{\sztu@prop@cC}|L{\sztu@prop@cD}|C{\sztu@prop@cE}|L{\sztu@prop@cF}|}
       \hline
       {\heiti\makebox[3.8em][s]{题目}} &
       \multicolumn{5}{L{\dimexpr\sztu@prop@cB+\sztu@prop@cC+\sztu@prop@cD+\sztu@prop@cE+\sztu@prop@cF+8\tabcolsep+4\arrayrulewidth\relax}|}{\titlecnSingleLine} \\
@@ -583,9 +583,9 @@
       {\heiti 专业} & \SztuMajor \\
       \hline
       {\heiti\makebox[3.8em][s]{学院}} &
-      \multicolumn{2}{C{\dimexpr\sztu@prop@cB+\sztu@prop@cC+2\tabcolsep+\arrayrulewidth\relax}|}{\SztuDepartment} &
-      {\heiti 指导教师} &
-      \multicolumn{2}{C{\dimexpr\sztu@prop@cE+\sztu@prop@cF+2\tabcolsep+\arrayrulewidth\relax}|}{\SztuSupervisorsCombined} \\
+      \multicolumn{2}{L{\dimexpr\sztu@prop@cB+\sztu@prop@cC+2\tabcolsep+\arrayrulewidth\relax}|}{\SztuDepartment} &
+      \multicolumn{1}{C{\sztu@prop@cD}|}{{\heiti 指导教师}} &
+      \multicolumn{2}{L{\dimexpr\sztu@prop@cE+\sztu@prop@cF+2\tabcolsep+\arrayrulewidth\relax}|}{\SztuSupervisorsCombined} \\
       \hline
     \end{tabular}\par
   \endgroup\nointerlineskip
@@ -778,7 +778,7 @@
   \begingroup
     \renewcommand{\arraystretch}{0}%
     \noindent
-    \begin{tabular}{|C{\sztu@mid@cA}|C{\sztu@mid@cB}|C{\sztu@mid@cC}|C{\sztu@mid@cD}|}
+    \begin{tabular}{|C{\sztu@mid@cA}|L{\sztu@mid@cB}|C{\sztu@mid@cC}|L{\sztu@mid@cD}|}
       \hline
       {\heiti 学生姓名} & \SztuAuthor & {\heiti 学院} & \SztuDepartment \\
       \hline
@@ -1012,24 +1012,25 @@
   \setlength{\sztu@def@cA}{\dimexpr 0.13\sztu@def@sum\relax}%
   \setlength{\sztu@def@cB}{\dimexpr 0.13\sztu@def@sum\relax}%
   \setlength{\sztu@def@cC}{\dimexpr 0.09\sztu@def@sum\relax}%
-  \setlength{\sztu@def@cD}{\dimexpr 0.25\sztu@def@sum\relax}%
+  \setlength{\sztu@def@cD}{\dimexpr 0.26\sztu@def@sum\relax}%
   \setlength{\sztu@def@cE}{\dimexpr 0.11\sztu@def@sum\relax}%
   \setlength{\sztu@def@cF}{\dimexpr 0.09\sztu@def@sum\relax}%
   \setlength{\sztu@def@cG}{\dimexpr \sztu@def@sum - \sztu@def@cA - \sztu@def@cB - \sztu@def@cC - \sztu@def@cD - \sztu@def@cE - \sztu@def@cF\relax}%
   \begingroup
     \renewcommand{\arraystretch}{0}%
     \noindent
-    \begin{tabular}{|C{\sztu@def@cA}|C{\sztu@def@cB}|C{\sztu@def@cC}|C{\sztu@def@cD}|C{\sztu@def@cE}|C{\sztu@def@cF}|C{\sztu@def@cG}|}
+    \begin{tabular}{|C{\sztu@def@cA}|L{\sztu@def@cB}|C{\sztu@def@cC}|L{\sztu@def@cD}|C{\sztu@def@cE}|C{\sztu@def@cF}|L{\sztu@def@cG}|}
       \hline
       {\heiti 题\quad 目} &
       \multicolumn{2}{L{\dimexpr\sztu@def@cB+\sztu@def@cC+2\tabcolsep+\arrayrulewidth\relax}|}{\titlecnSingleLine} &
-      {\heiti 指导教师} & \SztuSupervisorsCombined &
+      \multicolumn{1}{C{\sztu@def@cD}|}{{\heiti 指导教师}} &
+      \multicolumn{1}{L{\sztu@def@cE}|}{\SztuSupervisorsCombined} &
       {\heiti 职称} & \SztuSupervisorTitle \\
       \hline
       {\heiti 学生姓名} & \SztuAuthor &
       {\heiti 专业} & \SztuMajor &
       {\heiti 学号} &
-      \multicolumn{2}{C{\dimexpr\sztu@def@cF+\sztu@def@cG+2\tabcolsep+\arrayrulewidth\relax}|}{\SztuStudentID} \\
+      \multicolumn{2}{L{\dimexpr\sztu@def@cF+\sztu@def@cG+2\tabcolsep+\arrayrulewidth\relax}|}{\SztuStudentID} \\
       \hline
     \end{tabular}\par
   \endgroup\nointerlineskip
@@ -1257,7 +1258,7 @@
   \begingroup
     \renewcommand{\arraystretch}{0}%
     \noindent
-    \begin{tabular}{|C{\sztu@exc@cA}|C{\sztu@exc@cB}|C{\sztu@exc@cC}|C{\sztu@exc@cD}|C{\sztu@exc@cE}|C{\sztu@exc@cF}|}
+    \begin{tabular}{|C{\sztu@exc@cA}|L{\sztu@exc@cB}|C{\sztu@exc@cC}|L{\sztu@exc@cD}|C{\sztu@exc@cE}|L{\sztu@exc@cF}|}
       \hline
       {\heiti 姓名} & \SztuAuthor &
       {\heiti 学号} & \SztuStudentID &
@@ -1267,7 +1268,7 @@
       \multicolumn{4}{L{\sztu@exc@rightW}|}{\titlecnSingleLine} \\
       \hline
       \multicolumn{2}{|C{\sztu@exc@leftW}|}{{\heiti 论文答辩日期\par（是否通过）}} &
-      \multicolumn{2}{C{\dimexpr\sztu@exc@cC+\sztu@exc@cD+2\tabcolsep+\arrayrulewidth\relax}|}{通过~\ifdefempty{\@defensedate}{20\quad 年\quad 月\quad 日}{\@defensedate}\par 本科论文答辩} &
+      \multicolumn{2}{L{\dimexpr\sztu@exc@cC+\sztu@exc@cD+2\tabcolsep+\arrayrulewidth\relax}|}{通过~\ifdefempty{\@defensedate}{20\quad 年\quad 月\quad 日}{\@defensedate}\par 本科论文答辩} &
       {\heiti 所在专业毕\par 业总人数} &
       \sztu@exc@total \\
       \hline
