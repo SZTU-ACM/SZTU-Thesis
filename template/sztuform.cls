@@ -9,7 +9,7 @@
 %% ============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesClass{sztuform}[2026/12/02 2026.12.006 SZTU Graduation Forms Class]
+\ProvidesClass{sztuform}[2026/12/10 2026.12.007 SZTU Graduation Forms Class]
 
 \ProcessOptions\relax
 
@@ -277,20 +277,116 @@
 \newcommand{\sztu@task@leaderdate}{}
 
 \def\sztu@task@type{论文}
-\def\sztu@task@source{自拟}
+\def\sztu@task@source{实践}
 \def\sztu@task@selftype{教师自拟}
 \def\sztu@task@projlevel{}
+\def\sztu@task@projotherlvl{}
+\def\sztu@task@partner{}
+\def\sztu@task@enterprise{}
+\def\sztu@task@srcother{}
 \def\sztu@task@projother{}
 \def\sztu@task@projid{}
 
 \pgfkeys{
   /sztu/task/.is family, /sztu/task,
-  type/.store in          = \sztu@task@type,
-  source/.store in        = \sztu@task@source,
-  self-type/.store in     = \sztu@task@selftype,
-  project-level/.store in = \sztu@task@projlevel,
-  project-other/.store in = \sztu@task@projother,
-  project-id/.store in    = \sztu@task@projid,
+  type/.store in                = \sztu@task@type,
+  source/.store in              = \sztu@task@source,
+  self-type/.store in           = \sztu@task@selftype,
+  project-level/.store in       = \sztu@task@projlevel,
+  project-other-level/.store in = \sztu@task@projotherlvl,
+  partner/.store in             = \sztu@task@partner,
+  enterprise/.store in          = \sztu@task@enterprise,
+  source-other/.store in        = \sztu@task@srcother,
+  %% 兼容旧版键名（不报错；若新版 source-other 留空则回退读取 project-other）
+  project-other/.store in       = \sztu@task@projother,
+  project-id/.store in          = \sztu@task@projid,
+}
+
+\newsavebox{\sztu@task@pfxbox}
+\newcommand{\sztu@task@fillline}[2]{%
+  \sbox{\sztu@task@pfxbox}{#1}%
+  \noindent\usebox{\sztu@task@pfxbox}%
+  \SztuUlineBox{\dimexpr\linewidth-\wd\sztu@task@pfxbox-4mm\relax}{\zihao{-4}\songti}{#2}%
+}
+
+\newif\ifsztu@task@src@vert
+\newif\ifsztu@task@src@horiz
+\newif\ifsztu@task@src@ent
+\newif\ifsztu@task@src@prac
+\newif\ifsztu@task@src@other
+\newif\ifsztu@task@lvl@nat
+\newif\ifsztu@task@lvl@prov
+\newif\ifsztu@task@lvl@other
+\def\sztu@task@lvl@othertext{}
+\def\sztu@task@other@text{}
+
+\newcommand{\sztu@task@resolve@selection}{%
+  \sztu@task@src@vertfalse
+  \sztu@task@src@horizfalse
+  \sztu@task@src@entfalse
+  \sztu@task@src@pracfalse
+  \sztu@task@src@otherfalse
+  \sztu@task@lvl@natfalse
+  \sztu@task@lvl@provfalse
+  \sztu@task@lvl@otherfalse
+  \def\sztu@task@lvl@othertext{}%
+  \def\sztu@task@other@text{}%
+  %% 解析 5 项单选课题来源（优先精准匹配新版关键词，兼顾旧版「科研」写法）
+  \IfSubStr{\sztu@task@source}{纵向}{\sztu@task@src@verttrue}{%
+    \IfSubStr{\sztu@task@source}{横向}{\sztu@task@src@horiztrue}{%
+      \IfSubStr{\sztu@task@source}{企业}{\sztu@task@src@enttrue}{%
+        \IfSubStr{\sztu@task@source}{行业}{\sztu@task@src@enttrue}{%
+          \IfSubStr{\sztu@task@source}{非合同}{\sztu@task@src@enttrue}{%
+            \IfSubStr{\sztu@task@source}{实践}{\sztu@task@src@practrue}{%
+              \IfSubStr{\sztu@task@source}{创新}{\sztu@task@src@practrue}{%
+                \IfSubStr{\sztu@task@source}{竞赛}{\sztu@task@src@practrue}{%
+                  \IfSubStr{\sztu@task@source}{实习}{\sztu@task@src@practrue}{%
+                    \IfSubStr{\sztu@task@source}{其他}{\sztu@task@src@othertrue}{%
+                      \IfSubStr{\sztu@task@source}{科研}{%
+                        \ifdefempty{\sztu@task@partner}{\sztu@task@src@verttrue}{\sztu@task@src@horiztrue}%
+                      }{}%
+                    }%
+                  }%
+                }%
+              }%
+            }%
+          }%
+        }%
+      }%
+    }%
+  }%
+  %% 纵向科研项目子级别解析（仅当选中纵向科研项目时生效）
+  \ifsztu@task@src@vert
+    \IfSubStr{\sztu@task@projlevel}{国家}{\sztu@task@lvl@nattrue}{%
+      \IfSubStr{\sztu@task@projlevel}{省部}{\sztu@task@lvl@provtrue}{%
+        \ifdefempty{\sztu@task@projotherlvl}{%
+          \ifdefempty{\sztu@task@projlevel}{}{%
+            \sztu@task@lvl@othertrue
+            \IfSubStr{\sztu@task@projlevel}{其他}{}{%
+              \edef\sztu@task@lvl@othertext{\sztu@task@projlevel}%
+            }%
+          }%
+        }{%
+          \sztu@task@lvl@othertrue
+          \edef\sztu@task@lvl@othertext{\sztu@task@projotherlvl}%
+        }%
+      }%
+    }%
+    %% 若用户误写末尾「级」字（如「市级」「校级」），自动剥离以免与右侧「级」字重复
+    \ifdefempty{\sztu@task@lvl@othertext}{}{%
+      \IfEndWith{\sztu@task@lvl@othertext}{级}{%
+        \StrGobbleRight{\sztu@task@lvl@othertext}{1}[\sztu@task@lvl@othertext]%
+      }{}%
+    }%
+  \fi
+  %% 其他来源说明（优先 source-other，回退兼容旧键 project-other）
+  \ifsztu@task@src@other
+    \ifdefempty{\sztu@task@srcother}{%
+      \edef\sztu@task@other@text{\sztu@task@projother}%
+    }{%
+      \edef\sztu@task@other@text{\sztu@task@srcother}%
+    }%
+  \fi
 }
 
 \newcommand{\SetTaskRequirements}[1]{\long\def\sztu@task@req{#1}}
@@ -389,22 +485,29 @@
      \sztu@use@taskrefs\par}
   \end{sztu@formcell}
   \begin{sztu@formcell}[breakable=false]
-    {\zihao{-4}\heiti 四、选题信息：}\par\vspace{4pt}
-    {\zihao{-4}\songti\linespread{1.65}\selectfont
-      选题性质：毕业设计~\IfSubStr{\sztu@task@type}{设计}{\SztuCheckbox{1}}{\SztuCheckbox{0}}\hspace{2em}%
-                毕业论文~\IfSubStr{\sztu@task@type}{论文}{\SztuCheckbox{1}}{\SztuCheckbox{0}}\par
-      选题来源：1.~科研项目\hspace{1.0em}%
-                国家级~\IfStrEq{\sztu@task@projlevel}{国家级}{\SztuCheckbox{1}}{\SztuCheckbox{0}}\hspace{1.0em}%
-                省部级~\IfStrEq{\sztu@task@projlevel}{省部级}{\SztuCheckbox{1}}{\SztuCheckbox{0}}\hspace{1.0em}%
-                其他：\SztuUlineBox{28mm}{\zihao{-4}\songti}{\sztu@task@projother}\par
-      \hspace*{5.0em}项目编号：\SztuUlineBox{56mm}{\zihao{-4}\songti}{\sztu@task@projid}\par
-      \hspace*{5.0em}2.~实践项目~\IfSubStr{\sztu@task@source}{实践}{\SztuCheckbox{1}}{\SztuCheckbox{0}}\par
-      \hspace*{5.0em}3.~自拟题目\hspace{1.2em}%
-                教师自拟~\IfStrEq{\sztu@task@selftype}{教师自拟}{\SztuCheckbox{1}}{\SztuCheckbox{0}}\hspace{1.2em}%
-                学生自拟~\IfStrEq{\sztu@task@selftype}{学生自拟}{\SztuCheckbox{1}}{\SztuCheckbox{0}}\hspace{1.2em}%
-                师生共拟~\IfStrEq{\sztu@task@selftype}{师生共拟}{\SztuCheckbox{1}}{\SztuCheckbox{0}}\par
-      \vspace{4pt}
-      \hfill 指导教师签名：\SztuSigOrBlank{\@supervisorsign}{32mm}\hspace{8mm}\par
+    \sztu@task@resolve@selection
+    {\zihao{-4}\heiti 四、选题信息：}\par\vspace{5pt}
+    {\zihao{-4}\songti\linespread{1.58}\selectfont
+      \noindent 1、课题类别（单选）：\par
+      \noindent\hspace*{1.5em}\IfSubStr{\sztu@task@type}{设计}{\SztuCheckbox{1}}{\SztuCheckbox{0}}\,毕业设计\hspace{3.2em}%
+                \IfSubStr{\sztu@task@type}{论文}{\SztuCheckbox{1}}{\SztuCheckbox{0}}\,毕业论文\par
+      \vspace{4pt}%
+      \noindent 2、课题来源（单选，选一项主要来源）：\par
+      \noindent\hspace*{1.5em}\ifsztu@task@src@vert\SztuCheckbox{1}\else\SztuCheckbox{0}\fi\,纵向科研项目：\hspace{0.4em}%
+                \ifsztu@task@lvl@nat\SztuCheckbox{1}\else\SztuCheckbox{0}\fi\,国家级\hspace{1.0em}%
+                \ifsztu@task@lvl@prov\SztuCheckbox{1}\else\SztuCheckbox{0}\fi\,省部级\hspace{1.0em}%
+                \ifsztu@task@lvl@other\SztuCheckbox{1}\else\SztuCheckbox{0}\fi\,其他级别\,\SztuUlineBox{20mm}{\zihao{-4}\songti}{\sztu@task@lvl@othertext}\,级\par
+      \sztu@task@fillline{\hspace*{1.5em}\ifsztu@task@src@horiz\SztuCheckbox{1}\else\SztuCheckbox{0}\fi\,横向科研项目：合作单位\,}{\ifsztu@task@src@horiz\sztu@task@partner\fi}\par
+      \sztu@task@fillline{\hspace*{1.5em}\ifsztu@task@src@ent\SztuCheckbox{1}\else\SztuCheckbox{0}\fi\,企业/行业真实项目（非合同项目）：企业/行业\,}{\ifsztu@task@src@ent\sztu@task@enterprise\fi}\par
+      \noindent\hspace*{1.5em}\ifsztu@task@src@prac\SztuCheckbox{1}\else\SztuCheckbox{0}\fi\,学生创新训练 / 学科竞赛 / 实习实践\par
+      \sztu@task@fillline{\hspace*{1.5em}\ifsztu@task@src@other\SztuCheckbox{1}\else\SztuCheckbox{0}\fi\,其他：\,}{\sztu@task@other@text}\par
+      \vspace{4pt}%
+      \noindent 3、题目拟定方式（单选）：\par
+      \noindent\hspace*{1.5em}\IfStrEq{\sztu@task@selftype}{教师自拟}{\SztuCheckbox{1}}{\SztuCheckbox{0}}\,教师自拟\hspace{2.8em}%
+                \IfStrEq{\sztu@task@selftype}{学生自拟}{\SztuCheckbox{1}}{\SztuCheckbox{0}}\,学生自拟\hspace{2.8em}%
+                \IfStrEq{\sztu@task@selftype}{师生共拟}{\SztuCheckbox{1}}{\SztuCheckbox{0}}\,师生共拟\par
+      \vspace{6pt}%
+      \noindent\hfill{\zihao{-4}\heiti 指导教师签名：}\SztuSigOrBlank{\@supervisorsign}{32mm}\hspace{8mm}\par
     }
   \end{sztu@formcell}
   \begin{sztu@formcell}[breakable=false]

@@ -51,14 +51,24 @@
 [6] MITTELBACH F, GOENS M. The \LaTeX{} companion[M]. 2nd ed. Boston: Addison-Wesley, 2004.
 \end{TaskReferences}
 
-%% 四、选题信息勾选（type: 论文|设计；source: 科研|实践|自拟；self-type: 教师自拟|学生自拟|师生共拟）
+%% 四、选题信息勾选（均按最新任务书模板为三组独立单选）
+%% 1. type                : 课题类别（论文 | 设计）
+%% 2. source              : 课题来源（纵向 | 横向 | 企业 | 实践 | 其他）
+%%    - project-level     : source=纵向 时填写（国家级 | 省部级 | 其他级别，也可直接填如「市级」「校级」）
+%%    - project-other-level: source=纵向 且为其他级别时填写级别名（如「市」「校」，无需重复写「级」字）
+%%    - partner           : source=横向 时填写合作单位全称
+%%    - enterprise        : source=企业 时填写企业或行业名称（非合同真实项目）
+%%    - source-other      : source=其他 时填写来源说明
+%% 3. self-type           : 题目拟定方式（教师自拟 | 学生自拟 | 师生共拟）
 \SetTaskSelection{
-  type          = 论文,
-  source        = 自拟,
-  self-type     = 教师自拟,
-  project-level = {},
-  project-other = {},
-  project-id    = {},
+  type                = 论文,
+  source              = 实践,
+  project-level       = {},
+  project-other-level = {},
+  partner             = {},
+  enterprise          = {},
+  source-other        = {},
+  self-type           = 教师自拟,
 }
 
 %% 学院领导意见（下发阶段一般留空，由学院审定签章）
