@@ -6,7 +6,7 @@
 %% ============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesClass{sztuthesis}[2026/12/10 2026.12.008 Shenzhen Technology University Thesis Class]
+\ProvidesClass{sztuthesis}[2026/12/15 2026.12.009 Shenzhen Technology University Thesis Class]
 
 \ProcessOptions\relax
 
@@ -51,6 +51,17 @@
 \RequirePackage{gbt7714}
 \citestyle{super}
 \@namedef{bibstyle@\sztu@templatedir gbt7714-numerical}{\bibstyle@super}
+\DeclareRobustCommand{\citeonline}{%
+  \begingroup
+  \let\textsuperscript\@firstofone
+  \let\NAT@ctype\z@\NAT@partrue\NAT@swatrue
+  \@ifstar{\NAT@fulltrue\NAT@cites}{\NAT@fullfalse\NAT@cites}%
+}
+\apptocmd{\thebibliography}{%
+  \interlinepenalty=10000
+  \clubpenalty=10000
+  \widowpenalty=10000
+}{}{}
 \g@addto@macro\@floatboxreset{\centering}
 \RequirePackage{xurl}
 \RequirePackage{hyperref}

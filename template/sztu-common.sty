@@ -7,7 +7,7 @@
 %% ============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesPackage{sztu-common}[2026/12/10 2026.12.008 SZTU Shared Typography and Metadata Core]
+\ProvidesPackage{sztu-common}[2026/12/15 2026.12.009 SZTU Shared Typography and Metadata Core]
 
 \RequirePackage{iftex}
 \RequireXeTeX
@@ -193,6 +193,7 @@
 \def\sztu@pagestyle{total}
 \def\sztu@thesismargin{}
 \def\sztu@formmargin{}
+\def\sztu@signpage{separate}
 \def\sztu@coverfields{author,department,major,student-id,supervisor,date}
 
 \pgfkeys{
@@ -247,6 +248,19 @@
   chapter-break/.is choice,
   chapter-break/true/.code   = {\sztu@chapterbreaktrue},
   chapter-break/false/.code  = {\sztu@chapterbreakfalse},
+  sign-page/.is choice,
+  sign-page/separate/.code       = {\def\sztu@signpage{separate}},
+  sign-page/true/.code           = {\def\sztu@signpage{separate}},
+  sign-page/odd/.code            = {\def\sztu@signpage{odd}},
+  sign-page/auto/.code           = {\def\sztu@signpage{auto}},
+  sign-page/false/.code          = {\def\sztu@signpage{auto}},
+  sign-page/off/.code            = {\def\sztu@signpage{auto}},
+  sign-page-break/.is choice,
+  sign-page-break/true/.code     = {\def\sztu@signpage{separate}},
+  sign-page-break/separate/.code = {\def\sztu@signpage{separate}},
+  sign-page-break/odd/.code      = {\def\sztu@signpage{odd}},
+  sign-page-break/false/.code    = {\def\sztu@signpage{auto}},
+  sign-page-break/auto/.code     = {\def\sztu@signpage{auto}},
   color-links/.is choice,
   color-links/true/.code     = {%
     \@ifpackageloaded{hyperref}{%

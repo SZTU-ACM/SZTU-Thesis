@@ -72,11 +72,14 @@ for /d %%D in ("%ROOT%\本科\*") do (
       ) else (
         xelatex -synctex=1 -interaction=nonstopmode -file-line-error -halt-on-error main.tex >nul
         if errorlevel 1 ( popd & exit /b 1 )
-        if exist "references.bib" (
-          bibtex main >nul
-          if errorlevel 1 ( popd & exit /b 1 )
-          xelatex -synctex=1 -interaction=nonstopmode -file-line-error -halt-on-error main.tex >nul
-          if errorlevel 1 ( popd & exit /b 1 )
+        if exist "main.aux" (
+          findstr /L /C:"\bibdata{" main.aux >nul 2>nul
+          if not errorlevel 1 (
+            bibtex main >nul
+            if errorlevel 1 ( popd & exit /b 1 )
+            xelatex -synctex=1 -interaction=nonstopmode -file-line-error -halt-on-error main.tex >nul
+            if errorlevel 1 ( popd & exit /b 1 )
+          )
         )
         xelatex -synctex=1 -interaction=nonstopmode -file-line-error -halt-on-error main.tex >nul
         if errorlevel 1 ( popd & exit /b 1 )

@@ -9,7 +9,7 @@
 %% ============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesClass{sztuform}[2026/12/10 2026.12.008 SZTU Graduation Forms Class]
+\ProvidesClass{sztuform}[2026/12/15 2026.12.009 SZTU Graduation Forms Class]
 
 \ProcessOptions\relax
 
@@ -24,6 +24,8 @@
 \RequirePackage{sztu-common}
 \RequirePackage{geometry}
 \RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{indentfirst}
 \RequirePackage[export]{adjustbox}
 \RequirePackage{array}
 \RequirePackage{booktabs}
@@ -36,6 +38,15 @@
 \RequirePackage{enumitem}
 \RequirePackage{listings}
 \RequirePackage{amsmath,amssymb}
+\RequirePackage{gbt7714}
+\citestyle{super}
+\@namedef{bibstyle@\sztu@templatedir gbt7714-numerical}{\bibstyle@super}
+\DeclareRobustCommand{\citeonline}{%
+  \begingroup
+  \let\textsuperscript\@firstofone
+  \let\NAT@ctype\z@\NAT@partrue\NAT@swatrue
+  \@ifstar{\NAT@fulltrue\NAT@cites}{\NAT@fullfalse\NAT@cites}%
+}
 \RequirePackage[most]{tcolorbox}
 \RequirePackage{xurl}
 \RequirePackage{hyperref}
@@ -174,16 +185,18 @@
 \newcolumntype{C}[1]{>{\sztu@mcell@begin\centering\arraybackslash}m{#1}<{\sztu@mcell@end}}
 \newcolumntype{L}[1]{>{\sztu@mcell@begin\raggedright\setlength{\leftskip}{2.5pt}\setlength{\rightskip}{2.5pt plus 1fil}\arraybackslash}m{#1}<{\sztu@mcell@end}}
 
-%% 紧接上一格的可跨页单栏表框（共享上方 0.4pt 水平线，跨页断行时自动闭合上下框线）
+%% 紧接上一格的可跨页单栏表框（全边 0.4pt 边框 + 透明底 + 上重叠 -0.4pt；
+%% 在 before 中将 \lineskip 临时归零以抵消 tcbbreakable 插入的 \vskip\lineskip，并在 before upper 恢复 1pt，
+%% 确保可跨页与不可跨页框同页无缝单线、跨页与新页顶框必完整）
 \newtcolorbox{sztu@formcell}[1][]{
   enhanced jigsaw,
   breakable,
   sharp corners,
-  colback            = white,
+  opacityback        = 0,
   colframe           = black,
   leftrule           = 0.4pt,
   rightrule          = 0.4pt,
-  toprule            = 0pt,
+  toprule            = 0.4pt,
   bottomrule         = 0.4pt,
   pad at break*      = 6pt,
   overlay first      = {
@@ -202,9 +215,87 @@
   top                = 6.5pt,
   bottom             = 7pt,
   parbox             = false,
-  before             = {\par\nointerlineskip},
+  before             = {\par\nointerlineskip\setlength{\lineskip}{0pt}\vskip-\arrayrulewidth},
+  before upper       = {\setlength{\lineskip}{1pt}},
   after              = {\par\nointerlineskip},
   #1
+}
+
+%% 框内小标题语义命令（自带独立分段防粘连与 \nobreak 防页底孤立）
+\newcommand{\FormHeading}[1]{%
+  \par\addvspace{5pt}%
+  {\noindent\interlinepenalty=10000\zihao{-4}\bfseries\heiti #1\par}%
+  \nobreak\vskip 2.5pt\nobreak
+}
+\newcommand{\FormSubheading}[1]{%
+  \par\addvspace{3.5pt}%
+  {\noindent\interlinepenalty=10000\zihao{-4}\bfseries\songti #1\par}%
+  \nobreak\vskip 1.5pt\nobreak
+}
+
+%% 平滑适配表框内直接使用 \section(*) / \subsection(*) / \subsubsection(*) 的写法（禁用多余节号）
+\setcounter{secnumdepth}{0}
+\titleformat{\section}{\zihao{-4}\bfseries\heiti}{}{0pt}{}
+\titleformat{\subsection}{\zihao{-4}\bfseries\songti}{}{0pt}{}
+\titleformat{\subsubsection}{\zihao{-4}\bfseries\songti}{}{0pt}{}
+\titlespacing*{\section}{0pt}{5pt}{2.5pt}
+\titlespacing*{\subsection}{0pt}{3.5pt}{1.5pt}
+\titlespacing*{\subsubsection}{0pt}{3pt}{1pt}
+
+%% 签名与审批栏独立分页控制（默认 separate；可选 odd 奇数页或 auto 自然流式接续）
+\newcommand{\SetSignPage}[1]{\pgfkeys{/sztu, sign-page=#1}}
+\newcommand{\sztu@sign@pagebreak}{%
+  \ifdefstring{\sztu@signpage}{separate}{%
+    \clearpage
+  }{%
+    \ifdefstring{\sztu@signpage}{odd}{%
+      \clearpage
+      \ifodd\value{page}\else
+        \null\thispagestyle{empty}\clearpage
+      \fi
+    }{}%
+  }%
+}
+
+%% 表单参考文献统一渲染容器（同时兼容 BibTeX \bibliography 与手工条目；
+%% 局部消除中文与文献类型标识 [J]/[M]/[Z] 间多余间距，禁止单条文献跨页断裂或断词）
+\newXeTeXintercharclass\sztu@ref@lbracket
+\let\sztu@form@orig@bibliography\bibliography
+\newcommand{\sztu@form@bibliography}[1]{%
+  \ifgbt@bib@style@written\else
+    \IfFileExists{gbt7714-numerical.bst}{%
+      \bibliographystyle{gbt7714-numerical}%
+    }{%
+      \bibliographystyle{\sztu@templatedir gbt7714-numerical}%
+    }%
+  \fi
+  \sztu@form@orig@bibliography{#1}%
+}
+\apptocmd{\thebibliography}{%
+  \interlinepenalty=10000
+  \clubpenalty=10000
+  \widowpenalty=10000
+}{}{}
+\newcommand{\sztu@form@renderrefs}[1]{%
+  \begingroup
+    \zihao{5}\songti\linespread{1.38}\selectfont\emergencystretch=2em
+    \setlength{\parindent}{0pt}%
+    \setlength{\parskip}{2.5pt}%
+    \setlength{\bibsep}{2.5pt}%
+    \setlength{\bibhang}{0pt}%
+    \interlinepenalty=10000
+    \clubpenalty=10000
+    \widowpenalty=10000
+    \XeTeXcharclass`\[=\sztu@ref@lbracket
+    \XeTeXinterchartoks 1 \sztu@ref@lbracket = {}%
+    \XeTeXinterchartoks 2 \sztu@ref@lbracket = {}%
+    \XeTeXinterchartoks 3 \sztu@ref@lbracket = {}%
+    \renewcommand{\bibsection}{}%
+    \let\sztu@form@orig@listi\@listi
+    \def\@listi{\sztu@form@orig@listi\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}%
+    \let\bibliography\sztu@form@bibliography
+    #1\par
+  \endgroup
 }
 
 %% \sztu@bottombox{最小净高}{上部标题与评语}{底部签名与日期落款}
@@ -464,7 +555,7 @@
   %% 第 3 页起：任务书主体跨页表格（题目名称同行左起宋体排版，超长自动悬挂折行）
   \pagestyle{sztu@formpage}%
   \setcounter{page}{1}%
-  \begin{sztu@formcell}[toprule=0.4pt, breakable=false, top=7.5pt, bottom=7.5pt]
+  \begin{sztu@formcell}[before={\par\nointerlineskip\setlength{\lineskip}{0pt}}, breakable=false, top=7.5pt, bottom=7.5pt]
     \noindent\begin{tabular}{@{}l@{\hspace{0.35em}}p{\dimexpr\linewidth-5.4em\relax}@{}}
       {\zihao{-4}\heiti 题目名称：} &
       {\zihao{-4}\songti\linespread{1.38}\selectfont\emergencystretch=2em \titlecnSingleLine}
@@ -480,10 +571,9 @@
   \end{sztu@formcell}
   \begin{sztu@formcell}[height from=54mm to 500cm]
     {\zihao{-4}\heiti 三、需收集的资料和指导性参考文献：}\par\vspace{4pt}
-    {\zihao{5}\songti\linespread{1.38}\selectfont\emergencystretch=2em
-     \setlength{\parindent}{0pt}\setlength{\parskip}{2.5pt}%
-     \sztu@use@taskrefs\par}
+    \sztu@form@renderrefs{\sztu@use@taskrefs}
   \end{sztu@formcell}
+  \sztu@sign@pagebreak
   \begin{sztu@formcell}[breakable=false]
     \sztu@task@resolve@selection
     {\zihao{-4}\heiti 四、选题信息：}\par\vspace{5pt}
@@ -604,10 +694,9 @@
   \end{sztu@formcell}
   \begin{sztu@formcell}[height from=42mm to 500cm]
     {\zihao{-4}\bfseries\heiti 参考文献：}\par\vspace{4pt}
-    {\zihao{5}\songti\linespread{1.38}\selectfont\emergencystretch=2em
-     \setlength{\parindent}{0pt}\setlength{\parskip}{2.5pt}%
-     \sztu@use@proprefs\par}
+    \sztu@form@renderrefs{\sztu@use@proprefs}
   \end{sztu@formcell}
+  \sztu@sign@pagebreak
   \begin{sztu@formcell}[breakable=false]
     \sztu@bottombox{16mm}{%
       {\zihao{-4}\songti 学生签名：\SztuSigOrBlank{\@studentsign}{36mm}}%
@@ -802,6 +891,7 @@
   \end{sztu@formcell}
 
   %% 指导教师与审查小组栏目
+  \sztu@sign@pagebreak
   \begin{sztu@formcell}[breakable=false, top=4pt, bottom=4pt]
     {\zihao{-4}\bfseries\heiti 指导教师填写栏目（在正确项后方框内划$\surd$）}
   \end{sztu@formcell}

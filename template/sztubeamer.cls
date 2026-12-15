@@ -7,7 +7,7 @@
 %% ============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesClass{sztubeamer}[2026/12/10 2026.12.008 SZTU Thesis Defense Beamer Class]
+\ProvidesClass{sztubeamer}[2026/12/15 2026.12.009 SZTU Thesis Defense Beamer Class]
 
 \ProcessOptions\relax
 
@@ -157,7 +157,7 @@
       \renewcommand{\arraystretch}{1.35}%
       \begin{tabular}{@{}l@{\hspace{8mm}}l@{}}
         \textbf{答辩学生：}\SztuFitWidth{50mm}{\SztuAuthor（\SztuStudentID）} & \textbf{所在学院：}\SztuFitWidth{48mm}{\SztuDepartment} \\
-        \textbf{指导教师：}\SztuFitWidth{50mm}{\SztuSupervisor~\SztuSupervisorTitle} & \textbf{专业名称：}\SztuFitWidth{48mm}{\SztuMajor} \\
+        \textbf{指导教师：}\SztuFitWidth{50mm}{\ifdefempty{\@supervisortitle}{\SztuSupervisorsCombined}{\SztuSupervisor~\SztuSupervisorTitle\ifdefempty{\@subsupervisor}{}{；\SztuSubSupervisor}}} & \textbf{专业名称：}\SztuFitWidth{48mm}{\SztuMajor} \\
       \end{tabular}\par
     }%
     \vspace{2mm}

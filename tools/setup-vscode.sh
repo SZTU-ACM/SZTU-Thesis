@@ -27,7 +27,15 @@ cat >"$VSCODE_DIR/extensions.json" <<'EOF'
 }
 EOF
 
-cat >"$VSCODE_DIR/settings.json" <<'EOF'
+PATH_SEP=":"
+case "${MSYSTEM:-}${OSTYPE:-}" in
+  *MINGW*|*MSYS*|*CYGWIN*|*msys*|*cygwin*)
+    PATH_SEP=";"
+    ;;
+esac
+TEMPLATE_SEARCH="../../template//${PATH_SEP}../template//${PATH_SEP}./template//${PATH_SEP}"
+
+cat >"$VSCODE_DIR/settings.json" <<EOF
 {
   "latex-workshop.latex.autoBuild.run": "onSave",
   "latex-workshop.latex.recipe.default": "latexmk (xelatex)",
@@ -55,8 +63,8 @@ cat >"$VSCODE_DIR/settings.json" <<'EOF'
       "env": {
         "MKTEXTFM": "0",
         "MKTEXMF": "0",
-        "TEXINPUTS": "../../template//:../template//:./template//:",
-        "BSTINPUTS": "../../template//:../template//:./template//:"
+        "TEXINPUTS": "${TEMPLATE_SEARCH}",
+        "BSTINPUTS": "${TEMPLATE_SEARCH}"
       }
     },
     {
@@ -71,8 +79,8 @@ cat >"$VSCODE_DIR/settings.json" <<'EOF'
       "env": {
         "MKTEXTFM": "0",
         "MKTEXMF": "0",
-        "TEXINPUTS": "../../template//:../template//:./template//:",
-        "BSTINPUTS": "../../template//:../template//:./template//:"
+        "TEXINPUTS": "${TEMPLATE_SEARCH}",
+        "BSTINPUTS": "${TEMPLATE_SEARCH}"
       }
     },
     {
@@ -80,7 +88,7 @@ cat >"$VSCODE_DIR/settings.json" <<'EOF'
       "command": "bibtex",
       "args": ["%DOCFILE%"],
       "env": {
-        "BSTINPUTS": "../../template//:../template//:./template//:"
+        "BSTINPUTS": "${TEMPLATE_SEARCH}"
       }
     }
   ],

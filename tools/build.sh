@@ -15,8 +15,18 @@ export MKTEXMF=0
 
 TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 ROOT="$(cd "$TOOLS_DIR/.." && pwd)"
-export TEXINPUTS="$ROOT/template//:${TEXINPUTS:-}"
-export BSTINPUTS="$ROOT/template//:${BSTINPUTS:-}"
+PATH_SEP=":"
+TEX_ROOT="$ROOT"
+case "${MSYSTEM:-}${OSTYPE:-}" in
+  *MINGW*|*MSYS*|*CYGWIN*|*msys*|*cygwin*)
+    PATH_SEP=";"
+    if command -v cygpath >/dev/null 2>&1; then
+      TEX_ROOT="$(cygpath -m "$ROOT")"
+    fi
+    ;;
+esac
+export TEXINPUTS="${TEX_ROOT}/template//${PATH_SEP}${TEXINPUTS:-}"
+export BSTINPUTS="${TEX_ROOT}/template//${PATH_SEP}${BSTINPUTS:-}"
 cd "$ROOT"
 
 DO_CLEAN=0
@@ -52,7 +62,7 @@ build_one_dir() {
       latexmk -xelatex -silent main.tex
     else
       xelatex -synctex=1 -interaction=nonstopmode -file-line-error -halt-on-error main.tex >/dev/null
-      if [[ -f references.bib ]]; then
+      if [[ -f main.aux ]] && grep -q '\\bibdata{' main.aux; then
         bibtex main >/dev/null
         xelatex -synctex=1 -interaction=nonstopmode -file-line-error -halt-on-error main.tex >/dev/null
       fi
