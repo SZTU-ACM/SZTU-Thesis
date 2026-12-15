@@ -9,7 +9,7 @@
 %% ============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesClass{sztuform}[2026/12/15 2026.12.009 SZTU Graduation Forms Class]
+\ProvidesClass{sztuform}[2026/12/15 2026.12.010 SZTU Graduation Forms Class]
 
 \ProcessOptions\relax
 
@@ -259,7 +259,6 @@
 
 %% 表单参考文献统一渲染容器（同时兼容 BibTeX \bibliography 与手工条目；
 %% 局部消除中文与文献类型标识 [J]/[M]/[Z] 间多余间距，禁止单条文献跨页断裂或断词）
-\newXeTeXintercharclass\sztu@ref@lbracket
 \let\sztu@form@orig@bibliography\bibliography
 \newcommand{\sztu@form@bibliography}[1]{%
   \ifgbt@bib@style@written\else
@@ -286,10 +285,7 @@
     \interlinepenalty=10000
     \clubpenalty=10000
     \widowpenalty=10000
-    \XeTeXcharclass`\[=\sztu@ref@lbracket
-    \XeTeXinterchartoks 1 \sztu@ref@lbracket = {}%
-    \XeTeXinterchartoks 2 \sztu@ref@lbracket = {}%
-    \XeTeXinterchartoks 3 \sztu@ref@lbracket = {}%
+    \normalspacedchars{[}%
     \renewcommand{\bibsection}{}%
     \let\sztu@form@orig@listi\@listi
     \def\@listi{\sztu@form@orig@listi\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}%
